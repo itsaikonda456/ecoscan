@@ -1,0 +1,18 @@
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        'custom-blue': '#1e40af',
+        'custom-purple': '#7c3aed',
+      },
+      fontFamily: {
+        'custom': ['Inter', 'sans-serif'],
+      },
+    },
+  },
+  plugins: [],
+}
