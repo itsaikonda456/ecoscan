@@ -1,20 +1,46 @@
-import React, { useState } from 'react';
-import { Menu, X, Recycle } from 'lucide-react';
-import { Link } from 'react-router-dom'; // ✅ import Link
+import React, { useState } from "react";
+import { Menu, X, Recycle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
+  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+  const handleRecyclingCentersClick = () => {
+    setLoading(true);
+
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      setLoading(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+
+        // ✅ Google Maps redirect (WORKING)
+        const mapsUrl = `https://www.google.com/maps/search/recycling+center/@${latitude},${longitude},14z`;
+
+        window.open(mapsUrl, "_blank"); // open in new tab
+        setLoading(false);
+      },
+      () => {
+        alert("Location permission denied");
+        setLoading(false);
+      }
+    );
   };
 
   return (
-    <header className="w-full bg-white shadow-sm border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Left side - EcoScan Logo */}
-          <div className="flex items-center">
+    <>
+      <header className="w-full bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+
+            {/* Logo */}
             <Link to="/" className="flex items-center space-x-2">
               <div className="bg-green-600 p-2 rounded-lg">
                 <Recycle className="h-6 w-6 text-white" />
@@ -23,110 +49,76 @@ const Header = () => {
                 Eco<span className="text-green-600">Scan</span>
               </span>
             </Link>
-          </div>
 
-          {/* Right side - Navigation, Recycling Centers, Login, and Mobile Menu */}
-          <div className="flex items-center space-x-6">
-            {/* Recycling centers indicator - desktop only */}
-            <div className="hidden lg:flex items-center bg-green-50 rounded-full px-3 py-1.5 border border-green-200">
-              <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-              <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                Recycling centers near you
-              </span>
-            </div>
+            {/* Right */}
+            <div className="flex items-center space-x-6">
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-6">
-              <Link
-                to="/"
-                className="text-gray-700 hover:text-gray-900 font-medium text-sm transition-colors duration-200"
+              {/* Recycling Centers Button */}
+              <button
+                onClick={handleRecyclingCentersClick}
+                className="hidden lg:flex items-center bg-green-50 rounded-full px-3 py-1.5 border border-green-200 hover:bg-green-100 transition"
               >
-                Home
-              </Link>
-              <Link
-                to="/about"
-                className="text-gray-700 hover:text-gray-900 font-medium text-sm transition-colors duration-200"
-              >
-                About
-              </Link>
-              <Link
-                to="/scan"
-                className="text-gray-700 hover:text-gray-900 font-medium text-sm transition-colors duration-200"
-              >
-                Scan Now
-              </Link>
-              <Link
-                to="/contact"
-                className="text-gray-700 hover:text-gray-900 font-medium text-sm transition-colors duration-200"
-              >
-                Contact
-              </Link>
-            </nav>
-
-            {/* Login button */}
-            <button className="bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-2 rounded-lg text-sm transition-colors duration-200">
-            <Link to="/Login">Log in</Link>
-            </button>
-
-            {/* Mobile menu button */}
-            <button
-              onClick={toggleMenu}
-              className="md:hidden p-2 rounded-md text-gray-700 hover:text-gray-900 hover:bg-gray-100"
-            >
-              {isMenuOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation Menu */}
-        {isMenuOpen && (
-          <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-50 rounded-lg mt-2">
-              {/* Mobile recycling centers indicator */}
-              <div className="flex items-center bg-green-50 rounded-lg px-3 py-2 border border-green-200 mb-2">
-                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
                 <span className="text-sm font-medium text-gray-700">
                   Recycling centers near you
                 </span>
-              </div>
-              
+              </button>
+
+              {/* Desktop Nav */}
+              <nav className="hidden md:flex items-center space-x-6">
+                <Link to="/" className="nav-link">Home</Link>
+                <Link to="/about" className="nav-link">About</Link>
+                <Link to="/scan" className="nav-link">Scan Now</Link>
+                <Link to="/contact" className="nav-link">Contact</Link>
+              </nav>
+
+              {/* Login */}
               <Link
-                to="/"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100"
-                onClick={() => setIsMenuOpen(false)}
+                to="/login"
+                className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg text-sm"
               >
-                Home
+                Log in
               </Link>
-              <Link
-                to="/about"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100"
-                onClick={() => setIsMenuOpen(false)}
+
+              {/* Mobile Menu */}
+              <button
+                onClick={toggleMenu}
+                className="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100"
               >
-                About
-              </Link>
-              <Link
-                to="/scan"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Scan Now
-              </Link>
-              <Link
-                to="/contact"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Contact
-              </Link>
+                {isMenuOpen ? <X /> : <Menu />}
+              </button>
             </div>
           </div>
-        )}
-      </div>
-    </header>
+
+          {/* Mobile Menu */}
+          {isMenuOpen && (
+            <div className="md:hidden bg-gray-50 rounded-lg mt-2 p-3 space-y-2">
+
+              {/* Mobile Recycling Button */}
+              <button
+                onClick={handleRecyclingCentersClick}
+                className="w-full flex items-center bg-green-50 rounded-lg px-3 py-2 border border-green-200"
+              >
+                <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                Recycling centers near you
+              </button>
+
+              <Link to="/" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md hover:bg-gray-100">Home</Link>
+              <Link to="/about" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md hover:bg-gray-100">About</Link>
+              <Link to="/scan" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md hover:bg-gray-100">Scan Now</Link>
+              <Link to="/contact" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md hover:bg-gray-100">Contact</Link>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Loading Overlay */}
+      {loading && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center text-white z-50">
+          Detecting your location...
+        </div>
+      )}
+    </>
   );
 };
 
